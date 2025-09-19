@@ -1,0 +1,22 @@
+services:
+  admira-go-etl:
+    build: .
+    image: admira-go-etl:local
+    container_name: admira-go-etl
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-8080}:8080"
+    depends_on:
+      - mock-sink
+    restart: unless-stopped
+
+  mock-sink:
+    build: .
+    container_name: mock-sink
+    environment:
+      - PORT=9090
+      - SINK_SECRET=${SINK_SECRET:-admira_secret_example}
+    entrypoint: ["/usr/local/bin/sink"]
+    ports:
+      - "9090:9090"
